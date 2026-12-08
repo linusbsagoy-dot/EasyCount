@@ -1,108 +1,355 @@
+
 <!DOCTYPE html>
 <html lang="no">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Håndball – resultattavle</title>
+<title>Håndball – Sekretariat</title>
 <style>
-:root{color-scheme:dark;--bg:#101827;--panel:#1c293b;--line:#34445b;--accent:#38bdf8;--muted:#a8b6c9}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f8fafc;font:16px system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:1050px;margin:auto;padding:18px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-h1{font-size:clamp(1.4rem,4vw,2.2rem);margin:8px 0}h2{font-size:1.1rem;margin:0 0 12px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0}
-.scoreboard{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;text-align:center}
-.team{min-width:0}.team input{width:100%;font-size:1.15rem;font-weight:700;text-align:center}
-input,button,select{font:inherit;border-radius:10px;border:1px solid var(--line);padding:10px;background:#0f1928;color:white}
-.score{font-size:clamp(3.5rem,12vw,6rem);font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
-.clock{font-size:clamp(3.2rem,10vw,5.5rem);font-weight:800;font-variant-numeric:tabular-nums;text-align:center;letter-spacing:2px}
-button{cursor:pointer;font-weight:650}button:active{transform:scale(.98)}.primary{background:#0369a1;border-color:#0284c7}.danger{background:#7f1d1d}.secondary{background:#29384d}
-.controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
-.goalbtn{font-size:1.2rem;min-width:68px;padding:12px}.muted{color:var(--muted);font-size:.9rem}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.timerrow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.penalty{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
-.penalty strong{font-size:1.35rem;font-variant-numeric:tabular-nums}
-.badge{display:inline-block;background:#263e59;padding:5px 10px;border-radius:999px;color:#bae6fd;font-weight:700}
-@media(max-width:600px){main{padding:12px}.grid{grid-template-columns:1fr}.panel{padding:13px}.scoreboard{gap:6px}.team input{font-size:1rem}}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:#101827;color:white;font-family:Arial,sans-serif}
+main{max-width:1100px;margin:auto}
+.panel{background:#1c293b;border:1px solid #34445b;border-radius:16px;padding:16px;margin:12px 0}
+h1{text-align:center;font-size:27px}
+h2{font-size:18px;color:#dbeafe}
+.teams,.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.team{text-align:center}
+input,button{padding:12px;border-radius:10px;border:1px solid #40516a;background:#0f1928;color:white;font-size:16px}
+input{max-width:100%;width:100%;text-align:center}
+button{cursor:pointer;font-weight:bold}
+button:active{transform:scale(.97)}
+.blue{background:#0369a1}
+.red{background:#7f1d1d}
+.gray{background:#29384d}
+.score{font-size:75px;font-weight:bold}
+.clock{text-align:center;font-size:75px;font-weight:bold;font-variant-numeric:tabular-nums}
+.timer{font-size:25px;font-weight:bold;font-variant-numeric:tabular-nums}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+.muted{color:#a8b6c9;font-size:13px}
+@media(max-width:600px){
+ body{padding:8px}
+ .grid{grid-template-columns:1fr}
+ .score{font-size:55px}
+ .clock{font-size:55px}
+}
 </style>
 </head>
 <body>
 <main>
- <div class="top"><h1>🤾 Håndball – resultattavle</h1><span class="badge" id="periodLabel">1. omgang</span></div>
- <section class="panel">
-  <div class="scoreboard">
-   <div class="team"><input id="nameA" value="Hjemmelag" aria-label="Navn hjemmelag"><div class="score" id="scoreA">0</div><div class="controls"><button class="primary goalbtn" onclick="changeScore('A',1)">+ Mål</button><button class="secondary goalbtn" onclick="changeScore('A',-1)">−</button></div></div>
-   <div style="font-size:1.5rem;color:var(--muted)">–</div>
-   <div class="team"><input id="nameB" value="Bortelag" aria-label="Navn bortelag"><div class="score" id="scoreB">0</div><div class="controls"><button class="primary goalbtn" onclick="changeScore('B',1)">+ Mål</button><button class="secondary goalbtn" onclick="changeScore('B',-1)">−</button></div></div>
-  </div>
- </section>
- <section class="panel">
-  <h2 style="text-align:center">Kampklokke</h2>
-  <div class="clock" id="clock">30:00</div>
-  <div class="controls">
-   <button class="primary" id="startBtn" onclick="toggleClock()">▶ Start</button>
-   <button class="secondary" onclick="resetClock()">↺ Nullstill omgang</button>
-  </div>
-  <div class="controls"><label class="muted">Omgangslengde (min): <input id="halfLength" type="number" min="1" max="60" value="30" style="width:75px"></label></div>
-  <div class="controls">
-   <button class="secondary" onclick="setPeriod(1)">1. omgang</button>
-   <button class="secondary" onclick="setPeriod(0)">Pause</button>
-   <button class="secondary" onclick="setPeriod(2)">2. omgang</button>
-  </div>
- </section>
- <div class="grid">
-  <section class="panel">
-   <h2>Timeout</h2>
-   <div class="timerrow"><strong id="timeoutNameA">Hjemmelag</strong><span id="timeoutA">0 brukt</span><button class="secondary" onclick="addTimeout('A')">+ Timeout</button></div>
-   <div class="timerrow" style="margin-top:12px"><strong id="timeoutNameB">Bortelag</strong><span id="timeoutB">0 brukt</span><button class="secondary" onclick="addTimeout('B')">+ Timeout</button></div>
-   <p class="muted">Telleren registrerer antall timeout som er brukt. Følg reglene for aktuell aldersklasse og turnering.</p>
-  </section>
-  <section class="panel">
-   <h2>2-minutters utvisning</h2>
-   <div class="controls"><select id="penaltyTeam"><option value="A">Hjemmelag</option><option value="B">Bortelag</option></select><button class="primary" onclick="addPenalty()">+ Start 2 min</button></div>
-   <div id="penalties"><p class="muted">Ingen aktive utvisninger.</p></div>
-  </section>
+
+<h1>🤾 HÅNDBALL – SEKRETARIAT</h1>
+
+<section class="panel">
+<h2>RESULTATTAVLE</h2>
+<div class="teams">
+ <div class="team">
+  <input id="nameA" value="Lag 1">
+  <div class="score" id="scoreA">0</div>
  </div>
- <section class="panel">
-  <div class="timerrow"><div><h2>Kontroll</h2><span class="muted">Nullstill hele tavlen før neste kamp.</span></div><button class="danger" onclick="resetAll()">Nullstill kamp</button></div>
- </section>
- <p class="muted" style="text-align:center">Tavlen lagres lokalt i nettleseren på denne enheten. Den synkroniseres ikke automatisk mellom flere mobiler.</p>
+ <div class="team">
+  <input id="nameB" value="Lag 2">
+  <div class="score" id="scoreB">0</div>
+ </div>
+</div>
+</section>
+
+<section class="panel">
+<h2 style="text-align:center">KAMPKLOKKE</h2>
+<div class="clock" id="clock">30:00</div>
+<div class="controls">
+ <button class="blue" onclick="toggleClock()">START / PAUSE</button>
+ <button class="gray" onclick="resetClock()">NULLSTILL</button>
+</div>
+<div class="row">
+ <span class="muted">Omgangslengde (minutter)</span>
+ <input id="length" type="number" value="30" min="1" max="60" style="width:80px">
+</div>
+<div class="controls">
+ <button class="gray" onclick="setPeriod(1)">1. OMGANG</button>
+ <button class="gray" onclick="setPeriod(2)">2. OMGANG</button>
+ <button class="gray" onclick="setPeriod(0)">PAUSE</button>
+ <button class="gray" onclick="setPeriod(3)">EKSTRAOMGANG</button>
+</div>
+<h2 id="period" style="text-align:center">1. omgang</h2>
+</section>
+
+<section class="panel">
+<h2>MÅLREGISTRERING</h2>
+<div class="grid">
+ <div>
+  <h3 id="labelA">Lag 1</h3>
+  <div class="controls">
+   <button class="blue" onclick="goal('A',1)">+ MÅL</button>
+   <button class="gray" onclick="goal('A',-1)">− MÅL</button>
+  </div>
+ </div>
+ <div>
+  <h3 id="labelB">Lag 2</h3>
+  <div class="controls">
+   <button class="blue" onclick="goal('B',1)">+ MÅL</button>
+   <button class="gray" onclick="goal('B',-1)">− MÅL</button>
+  </div>
+ </div>
+</div>
+</section>
+
+<div class="grid">
+<section class="panel">
+<h2>2-MINUTTERS UTVISNING</h2>
+
+<div class="row">
+ <b id="penaltyNameA">Lag 1</b>
+ <button class="blue" onclick="addPenalty('A')">+ 2 MIN</button>
+</div>
+<div class="row">
+ <b id="penaltyNameB">Lag 2</b>
+ <button class="blue" onclick="addPenalty('B')">+ 2 MIN</button>
+</div>
+<div id="penalties" class="muted">Ingen aktive utvisninger.</div>
+</section>
+
+<section class="panel">
+<h2>TIMEOUT – 1 MINUTT</h2>
+
+<div class="row">
+ <b id="timeoutNameA">Lag 1</b>
+ <span class="timer" id="timeoutA">01:00</span>
+</div>
+<div class="controls">
+ <button class="blue" onclick="startTimeout('A')">TIMEOUT LAG 1</button>
+ <button class="gray" onclick="pauseTimeout('A')">PAUSE</button>
+</div>
+
+<div class="row">
+ <b id="timeoutNameB">Lag 2</b>
+ <span class="timer" id="timeoutB">01:00</span>
+</div>
+<div class="controls">
+ <button class="blue" onclick="startTimeout('B')">TIMEOUT LAG 2</button>
+ <button class="gray" onclick="pauseTimeout('B')">PAUSE</button>
+</div>
+</section>
+</div>
+
+<section class="panel">
+<h2>SYSTEMKONTROLL</h2>
+<button class="red" onclick="resetAll()">NULLSTILL HELE KAMPEN</button>
+</section>
+
+<p class="muted" style="text-align:center">
+Håndball sekretariatkontroller
+</p>
+
 </main>
+
 <script>
-let scores={A:0,B:0}, timeouts={A:0,B:0}, period=1, remaining=1800, clockInterval=null, penalties=[], nextId=1;
+let scores={A:0,B:0};
+let timeouts={A:0,B:0};
+let timeoutLeft={A:60,B:60};
+let timeoutJobs={A:null,B:null};
+
+let remaining=1800;
+let clockJob=null;
+let half=1;
+
+let penalties=[];
+let penaltyId=0;
+
 const $=id=>document.getElementById(id);
-function teamName(t){return $(t==='A'?'nameA':'nameB').value|| (t==='A'?'Hjemmelag':'Bortelag')}
+
+function name(t){
+ return $('name'+t).value || 'Lag';
+}
+
+function fmt(n){
+ n=Math.max(0,n);
+ return String(Math.floor(n/60)).padStart(2,'0')+':'+
+ String(n%60).padStart(2,'0');
+}
+
 function render(){
- $('scoreA').textContent=scores.A;$('scoreB').textContent=scores.B;
- $('timeoutNameA').textContent=teamName('A');$('timeoutNameB').textContent=teamName('B');
- $('timeoutA').textContent=timeouts.A+' brukt';$('timeoutB').textContent=timeouts.B+' brukt';
- $('periodLabel').textContent=period===0?'Pause':period+'. omgang';
+ $('scoreA').textContent=scores.A;
+ $('scoreB').textContent=scores.B;
+
+ $('labelA').textContent=name('A');
+ $('labelB').textContent=name('B');
+
+ $('timeoutNameA').textContent=name('A');
+ $('timeoutNameB').textContent=name('B');
+
+ $('penaltyNameA').textContent=name('A');
+ $('penaltyNameB').textContent=name('B');
+
+ $('timeoutA').textContent=fmt(timeoutLeft.A);
+ $('timeoutB').textContent=fmt(timeoutLeft.B);
+
  $('clock').textContent=fmt(remaining);
- $('startBtn').textContent=clockInterval?'Ⅱ Pause':'▶ Start';
- $('penaltyTeam').options[0].text=teamName('A');$('penaltyTeam').options[1].text=teamName('B');
+
+ $('period').textContent=
+ half===0?'Pause':
+ half===3?'Ekstraomgang':
+ half+'. omgang';
+
  renderPenalties();
 }
-function fmt(s){s=Math.max(0,s);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
-function changeScore(t,n){scores[t]=Math.max(0,scores[t]+n);render()}
-function addTimeout(t){timeouts[t]++;render()}
-function setPeriod(p){pauseClock();period=p;remaining=p===0?0:Number($('halfLength').value||30)*60;render()}
+
+function goal(t,n){
+ scores[t]=Math.max(0,scores[t]+n);
+ render();
+}
+
+// KAMPKLOKKE
+
 function toggleClock(){
- if(clockInterval){pauseClock();return}
+ if(clockJob){
+  clearInterval(clockJob);
+  clockJob=null;
+  render();
+  return;
+ }
+
  if(remaining<=0)return;
- clockInterval=setInterval(()=>{remaining=Math.max(0,remaining-1);tickPenalties();render();if(remaining===0)pauseClock()},1000);render()
+
+ clockJob=setInterval(()=>{
+  remaining=Math.max(0,remaining-1);
+
+  penalties=penalties.map(p=>({
+   ...p,left:Math.max(0,p.left-1)
+  })).filter(p=>p.left>0);
+
+  if(remaining===0){
+   clearInterval(clockJob);
+   clockJob=null;
+  }
+
+  render();
+ },1000);
+
+ render();
 }
-function pauseClock(){if(clockInterval){clearInterval(clockInterval);clockInterval=null}render()}
-function resetClock(){pauseClock();remaining=Math.max(1,Number($('halfLength').value)||30)*60;render()}
-function addPenalty(){let t=$('penaltyTeam').value;penalties.push({id:nextId++,team:t,left:120});render()}
-function tickPenalties(){penalties=penalties.map(p=>({...p,left:Math.max(0,p.left-1)})).filter(p=>p.left>0)}
+
+function pauseClock(){
+ if(clockJob)clearInterval(clockJob);
+ clockJob=null;
+ render();
+}
+
+function resetClock(){
+ pauseClock();
+ remaining=Math.max(1,Number($('length').value)||30)*60;
+ render();
+}
+
+function setPeriod(n){
+ pauseClock();
+ half=n;
+ remaining=n===0?0:
+ Math.max(1,Number($('length').value)||30)*60;
+ render();
+}
+
+// TIMEOUT
+
+function startTimeout(t){
+ if(timeoutJobs[t])return;
+
+ timeoutLeft[t]=60;
+ timeouts[t]++;
+
+ timeoutJobs[t]=setInterval(()=>{
+  timeoutLeft[t]=Math.max(0,timeoutLeft[t]-1);
+
+  if(timeoutLeft[t]===0){
+   clearInterval(timeoutJobs[t]);
+   timeoutJobs[t]=null;
+  }
+
+  render();
+ },1000);
+
+ render();
+}
+
+function pauseTimeout(t){
+ if(timeoutJobs[t]){
+  clearInterval(timeoutJobs[t]);
+  timeoutJobs[t]=null;
+ }
+ render();
+}
+
+// 2 MINUTTERS UTVISNING
+
+function addPenalty(t){
+ penalties.push({
+  id:++penaltyId,
+  team:t,
+  left:120
+ });
+ render();
+}
+
 function renderPenalties(){
- const el=$('penalties');el.innerHTML='';
- if(!penalties.length){el.innerHTML='<p class="muted">Ingen aktive utvisninger.</p>';return}
- penalties.forEach(p=>{let row=document.createElement('div');row.className='penalty';let label=document.createElement('span');label.textContent=teamName(p.team);let time=document.createElement('strong');time.textContent=fmt(p.left);let done=document.createElement('button');done.className='secondary';done.textContent='Fjern';done.onclick=()=>{penalties=penalties.filter(x=>x.id!==p.id);render()};row.append(label,time,done);el.append(row)})
+ const el=$('penalties');
+ el.innerHTML='';
+
+ if(!penalties.length){
+  el.textContent='Ingen aktive utvisninger.';
+  return;
+ }
+
+ penalties.forEach(p=>{
+  const row=document.createElement('div');
+  row.className='row';
+
+  const label=document.createElement('b');
+  label.textContent=name(p.team);
+
+  const timer=document.createElement('span');
+  timer.className='timer';
+  timer.textContent=fmt(p.left);
+
+  const remove=document.createElement('button');
+  remove.className='gray';
+  remove.textContent='FJERN';
+
+  remove.onclick=()=>{
+   penalties=penalties.filter(x=>x.id!==p.id);
+   render();
+  };
+
+  row.append(label,timer,remove);
+  el.append(row);
+ });
 }
-function resetAll(){if(!confirm('Nullstille hele resultattavlen?'))return;pauseClock();scores={A:0,B:0};timeouts={A:0,B:0};period=1;remaining=Math.max(1,Number($('halfLength').value)||30)*60;penalties=[];render()}
-$('nameA').addEventListener('input',render);$('nameB').addEventListener('input',render);
-$('halfLength').addEventListener('change',()=>{if(!clockInterval)resetClock()});
+
+// NULLSTILL
+
+function resetAll(){
+ if(!confirm('Nullstille hele kampen?'))return;
+
+ pauseClock();
+
+ ['A','B'].forEach(t=>{
+  pauseTimeout(t);
+  timeoutLeft[t]=60;
+ });
+
+ scores={A:0,B:0};
+ timeouts={A:0,B:0};
+ penalties=[];
+ half=1;
+
+ remaining=Math.max(1,Number($('length').value)||30)*60;
+
+ render();
+}
+
+$('nameA').addEventListener('input',render);
+$('nameB').addEventListener('input',render);
+
 render();
 </script>
-</body></html>
+</body>
+</html>
